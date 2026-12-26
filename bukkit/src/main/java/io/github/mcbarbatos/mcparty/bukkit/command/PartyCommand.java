@@ -1,0 +1,156 @@
+package io.github.mcbarbatos.mcparty.bukkit.command;
+
+import io.github.mcbarbatos.mcparty.api.Party;
+import io.github.mcbarbatos.mcparty.common.MCPartyProvider;
+import io.github.mcbarbatos.mcparty.common.PartyText;
+import io.github.mcengine.mclibs.bukkit.message.Messages;
+import io.github.mcengine.mclibs.common.text.ErrorText;
+import org.bukkit.Bukkit;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabExecutor;
+import org.bukkit.entity.Player;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/** {@code /mcparty}, also {@code /party}. Every subcommand has its own permission node. */
+public final class PartyCommand implements TabExecutor {
+
+    /** What every permission node starts with. */
+    public static final String PERMISSION = "mcbarbatos.mcparty";
+    private static final int MAX_LISTED = 50;
+
+    /**
+     * One subcommand of a player.
+     *
+     * @param name      The first argument.
+     * @param arguments What follows, for the help.
+     * @param about     What it does.
+     * @param action    Does it for the player and the text after the name, and returns the answer; null for none.
+     */
+    private record Sub(String name, String arguments, String about,
+                       BiFunction<UUID, String, CompletableFuture<String>> action) {
+
+        String permission() {
+            return PERMISSION + '.' + this.name;
+        }
+
+        /** {@return whether it does nothing without arguments} */
+        boolean needsText() {
+            return this.arguments.startsWith("<");
+        }
+    }
+
+    private final MCPartyProvider provider;
+    private final Messages messages;
+    private final List<Sub> subs;
+
+    /**
+     * @param provider The API.
+     * @param messages Sends the answers.
+     */
+    public PartyCommand(MCPartyProvider provider, Messages messages) {
+        this.provider = provider;
+        this.messages = messages;
+        this.subs = List.of(
+                sub("create", "<name>", "Create a party", provider::createParty, PartyText::created),
+                sub("name", "<name>", "Give your party another name", provider::renameParty, PartyText::renamed),
+                sub("invite", "<player>", "Invite a player", provider::invitePlayer, PartyText::invited),
+                sub("accept", "[party]", "Join a party that invited you", provider::acceptInvite, PartyText::accepted),
+                sub("leave", "", "Leave your party", (player, text) -> provider.leaveParty(player), PartyText::left),
+                sub("kick", "<member>", "Remove a member", provider::kickMember, PartyText::kicked),
+                sub("transfer", "<member>", "Make a member the leader", provider::transferLeader, PartyText::transferred),
+                sub("disband", "", "Delete your party; you get its items", (player, text) -> provider.disbandParty(player), PartyText::disbanded),
+                sub("info", "[party]", "Show your party or another one", this::info, Function.identity()),
+                sub("list", "[text]", "List the parties", (player, text) -> provider.searchParties(text, MAX_LISTED), PartyCommand::names),
+                sub("inventory", "[page]", "Open the inventory of your party",
+                        (player, text) -> provider.openInventory(player, page(text)), opened -> null),
+                sub("enderchest", "[page]", "Open the ender chest of your party",
+                        (player, text) -> provider.openEnderChest(player, page(text)), opened -> null));
+    }
+
+    private static <T> Sub sub(String name, String arguments, String about,
+                               BiFunction<UUID, String, CompletableFuture<T>> action, Function<T, String> answer) {
+        return new Sub(name, arguments, about, (player, text) -> action.apply(player, text).thenApply(answer));
+    }
+
+    private CompletableFuture<String> info(UUID player, String text) {
+        return (text.isEmpty() ? this.provider.partyOf(player) : this.provider.partyByName(text)).thenApply(found ->
+                found.map(PartyText::describe).orElse(text.isEmpty() ? "You are in no party." : "There is no such party."));
+    }
+
+    private static String names(List<Party> parties) {
+        return parties.isEmpty() ? "No party found." : parties.stream().map(Party::name).collect(Collectors.joining(", "));
+    }
+
+    private static int page(String text) {
+        if (text.isEmpty()) {
+            return 1;
+        }
+        if (!text.matches("[1-9][0-9]{0,5}")) {
+            throw new IllegalArgumentException("'" + text + "' is no page number.");
+        }
+        return Integer.parseInt(text);
+    }
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        String name = args.length == 0 ? "help" : args[0].toLowerCase(Locale.ROOT);
+        Sub sub = this.subs.stream().filter(known -> known.name().equals(name)).findFirst().orElse(null);
+        String text = String.join(" ", Arrays.asList(args).subList(Math.min(1, args.length), args.length)).strip();
+        if (sub == null) {
+            help(sender, label);
+        } else if (!sender.hasPermission(sub.permission())) {
+            this.messages.error(sender, "You may not do that.");
+        } else if (!(sender instanceof Player player)) {
+            this.messages.error(sender, "Only a player can use a party.");
+        } else if (sub.needsText() && text.isEmpty()) {
+            this.messages.error(sender, "Usage: /" + label + " " + sub.name() + " " + sub.arguments());
+        } else {
+            run(player, sub, text);
+        }
+        return true;
+    }
+
+    private void run(Player player, Sub sub, String text) {
+        CompletableFuture<String> answer;
+        try {
+            answer = sub.action().apply(player.getUniqueId(), text);
+        } catch (IllegalArgumentException e) {
+            answer = CompletableFuture.failedFuture(e);
+        }
+        answer.whenComplete((message, error) -> {
+            if (error != null) {
+                this.messages.error(player, ErrorText.of(error));
+            } else if (message != null) {
+                this.messages.success(player, message);
+            }
+        });
+    }
+
+    private void help(CommandSender sender, String label) {
+        this.subs.stream().filter(sub -> sender.hasPermission(sub.permission())).forEach(sub -> this.messages.info(sender,
+                "/" + label + " " + sub.name() + (sub.arguments().isEmpty() ? "" : " " + sub.arguments()) + ": " + sub.about()));
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        String typed = args[args.length - 1].toLowerCase(Locale.ROOT);
+        if (args.length == 1) {
+            return this.subs.stream().filter(sub -> sender.hasPermission(sub.permission())).map(Sub::name)
+                    .filter(name -> name.startsWith(typed)).toList();
+        }
+        // A member can be offline and is then typed; the list of members would need the storage.
+        return args.length == 2 && List.of("invite", "kick", "transfer").contains(args[0].toLowerCase(Locale.ROOT))
+                ? Bukkit.getOnlinePlayers().stream().filter(player -> !(sender instanceof Player self) || self.canSee(player))
+                        .map(Player::getName).filter(name -> name.toLowerCase(Locale.ROOT).startsWith(typed)).toList()
+                : List.of();
+    }
+}

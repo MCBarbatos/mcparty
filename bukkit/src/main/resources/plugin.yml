@@ -1,0 +1,136 @@
+name: ${name}
+version: ${version}
+main: io.github.mcbarbatos.mcparty.bukkit.MCPartyPlugin
+
+api-version: '1.21'
+folia-supported: true
+author: MCBarbatos
+website: https://github.com/MCBarbatos/mcparty
+depend: [MCLibs]
+softdepend: [MCAgents, MCMultiverse, MCRealm]
+description: Parties with a leader, a shared inventory and a shared ender chest
+
+commands:
+  mcparty:
+    description: Create a party, invite players and open its items.
+    usage: /mcparty help
+    aliases: [party]
+
+permissions:
+  mcbarbatos.mcparty.*:
+    description: Every MCParty command and AI tool.
+    default: op
+    children:
+      mcbarbatos.mcparty.create: true
+      mcbarbatos.mcparty.name: true
+      mcbarbatos.mcparty.invite: true
+      mcbarbatos.mcparty.accept: true
+      mcbarbatos.mcparty.leave: true
+      mcbarbatos.mcparty.kick: true
+      mcbarbatos.mcparty.transfer: true
+      mcbarbatos.mcparty.disband: true
+      mcbarbatos.mcparty.info: true
+      mcbarbatos.mcparty.list: true
+      mcbarbatos.mcparty.inventory: true
+      mcbarbatos.mcparty.enderchest: true
+      mcbarbatos.mcparty.ask: true
+      mcbarbatos.mcparty.chat: true
+      mcbarbatos.mcparty.version: true
+      mcbarbatos.mcparty.settings: true
+      mcbarbatos.mcparty.tool.*: true
+  mcbarbatos.mcparty.tool.*:
+    description: Every MCParty AI tool.
+    default: true
+    children:
+      mcbarbatos.mcparty.tool.mcparty_my_party: true
+      mcbarbatos.mcparty.tool.mcparty_find_parties: true
+      mcbarbatos.mcparty.tool.mcparty_create: true
+      mcbarbatos.mcparty.tool.mcparty_rename: true
+      mcbarbatos.mcparty.tool.mcparty_invite: true
+      mcbarbatos.mcparty.tool.mcparty_accept_invite: true
+      mcbarbatos.mcparty.tool.mcparty_leave: true
+      mcbarbatos.mcparty.tool.mcparty_kick: true
+      mcbarbatos.mcparty.tool.mcparty_transfer_leader: true
+      mcbarbatos.mcparty.tool.mcparty_disband: true
+      mcbarbatos.mcparty.tool.mcparty_open_items: true
+  mcbarbatos.mcparty.create:
+    description: Create a party with /mcparty create.
+    default: true
+  mcbarbatos.mcparty.name:
+    description: Give your party another name with /mcparty name.
+    default: true
+  mcbarbatos.mcparty.invite:
+    description: Invite a player with /mcparty invite.
+    default: true
+  mcbarbatos.mcparty.accept:
+    description: Join a party that invited you with /mcparty accept.
+    default: true
+  mcbarbatos.mcparty.leave:
+    description: Leave your party with /mcparty leave.
+    default: true
+  mcbarbatos.mcparty.kick:
+    description: Remove a member with /mcparty kick.
+    default: true
+  mcbarbatos.mcparty.transfer:
+    description: Make a member the leader with /mcparty transfer.
+    default: true
+  mcbarbatos.mcparty.disband:
+    description: Delete your party with /mcparty disband.
+    default: true
+  mcbarbatos.mcparty.info:
+    description: Show a party with /mcparty info.
+    default: true
+  mcbarbatos.mcparty.list:
+    description: List the parties with /mcparty list.
+    default: true
+  mcbarbatos.mcparty.inventory:
+    description: Open the inventory of your party with /mcparty inventory. Needs MCMultiverse or MCRealm.
+    default: true
+  mcbarbatos.mcparty.enderchest:
+    description: Open the ender chest of your party with /mcparty enderchest. Needs MCMultiverse or MCRealm.
+    default: true
+  mcbarbatos.mcparty.ask:
+    description: Ask the AI about MCParty with /mcparty ask. Needs MCAgentsChat.
+    default: true
+  mcbarbatos.mcparty.chat:
+    description: Talk to the AI about MCParty with /mcparty chat. Needs MCAgentsChat.
+    default: true
+  mcbarbatos.mcparty.version:
+    description: Check for a newer version with /mcparty version check.
+    default: op
+  mcbarbatos.mcparty.settings:
+    description: Let the AI read and change the settings of MCParty for you.
+    default: op
+  mcbarbatos.mcparty.tool.mcparty_my_party:
+    description: "AI tool: Read your party."
+    default: true
+  mcbarbatos.mcparty.tool.mcparty_find_parties:
+    description: "AI tool: Find parties by name."
+    default: true
+  mcbarbatos.mcparty.tool.mcparty_create:
+    description: "AI tool: Create a party."
+    default: true
+  mcbarbatos.mcparty.tool.mcparty_rename:
+    description: "AI tool: Give your party another name."
+    default: true
+  mcbarbatos.mcparty.tool.mcparty_invite:
+    description: "AI tool: Invite a player."
+    default: true
+  mcbarbatos.mcparty.tool.mcparty_accept_invite:
+    description: "AI tool: Accept an invite."
+    default: true
+  mcbarbatos.mcparty.tool.mcparty_leave:
+    description: "AI tool: Leave your party."
+    default: true
+  mcbarbatos.mcparty.tool.mcparty_kick:
+    description: "AI tool: Remove a member."
+    default: true
+  mcbarbatos.mcparty.tool.mcparty_transfer_leader:
+    description: "AI tool: Make a member the leader."
+    default: true
+  mcbarbatos.mcparty.tool.mcparty_disband:
+    description: "AI tool: Delete your party."
+    default: true
+  mcbarbatos.mcparty.tool.mcparty_open_items:
+    description: "AI tool: Open the inventory or the ender chest of your party."
+    default: true
