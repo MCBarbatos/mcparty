@@ -9,7 +9,7 @@ updated: 2026-12-26
 # Project Status
 
 > [!abstract] Snapshot
-> mcparty builds MCParty `0.1.0`: parties with a leader, a shared inventory and a shared ender chest, for SpigotMC, PaperMC and Folia.
+> mcparty builds MCParty `0.2.0`: parties with a leader, a shared inventory and a shared ender chest, for SpigotMC, PaperMC and Folia.
 
 ## Implemented Capabilities
 
@@ -29,7 +29,7 @@ updated: 2026-12-26
 
 ## Versions and Environment
 
-- `project-version=0.1.0` in `gradle.properties`.
+- `project-version=0.2.0` in `gradle.properties`.
 - MCLibs `0.12.0`, server API `26.4-R0.1-SNAPSHOT`, Java 25.
 
 ## Last Change
