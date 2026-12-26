@@ -22,7 +22,11 @@ final class PartyStoreFactory {
     static PartyStore open(ConfigurationSection config, Path folder) {
         String type = config.getString("database.type", "sqlite").trim().toLowerCase(Locale.ROOT);
         return switch (type) {
-            case "sqlite" -> PartyStores.sqlite(folder.resolve(config.getString("database.sqlite.file", "mcparty.db")));
+            case "sqlite" -> {
+                // Only its file needs the folder.
+                folder.toFile().mkdirs();
+                yield PartyStores.sqlite(folder.resolve(config.getString("database.sqlite.file", "mcparty.db")));
+            }
             case "mysql", "mariadb" -> PartyStores.mysql(server(config, "database.mysql.", 3306));
             case "postgresql" -> PartyStores.postgresql(server(config, "database.postgresql.", 5432));
             case "mongodb" -> PartyStores.mongodb(config.getString("database.mongodb.uri", "mongodb://localhost:27017"),

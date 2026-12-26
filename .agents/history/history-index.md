@@ -10,5 +10,6 @@ updated: 2026-12-26
 
 ## 2026
 
+- 2026-12-26: [[2026-12-26-folder-only-for-sqlite|Folder Only for SQLite]]
 - 2026-12-26: [[2026-12-26-item-switches|Item Switches]]
 - 2026-12-26: [[2026-12-26-first-version|First Version]]
