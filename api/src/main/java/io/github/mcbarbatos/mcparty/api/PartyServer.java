@@ -2,6 +2,7 @@ package io.github.mcbarbatos.mcparty.api;
 
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 /** What the parties need of the game server. Every method may run on any thread. */
 public interface PartyServer {
@@ -32,4 +33,21 @@ public interface PartyServer {
      * @param player The player.
      */
     void closeMenu(UUID player);
+
+    /**
+     * Reports whether parties own an inventory or an ender chest.
+     *
+     * @param storage Which of the two.
+     * @return True when it is switched on.
+     */
+    boolean isStorageEnabled(PartyStorage storage);
+
+    /**
+     * Switches the inventory or the ender chest of every party on or off, and saves it.
+     *
+     * @param storage Which of the two.
+     * @param enabled Whether parties have it.
+     * @return Completes when it is saved.
+     */
+    CompletableFuture<Void> setStorageEnabled(PartyStorage storage, boolean enabled);
 }

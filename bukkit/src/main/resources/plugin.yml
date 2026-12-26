@@ -33,10 +33,13 @@ permissions:
       mcbarbatos.mcparty.list: true
       mcbarbatos.mcparty.inventory: true
       mcbarbatos.mcparty.enderchest: true
+      mcbarbatos.mcparty.inventory.set: true
+      mcbarbatos.mcparty.enderchest.set: true
       mcbarbatos.mcparty.ask: true
       mcbarbatos.mcparty.chat: true
       mcbarbatos.mcparty.version: true
       mcbarbatos.mcparty.settings: true
+      mcbarbatos.mcparty.files: true
       mcbarbatos.mcparty.tool.*: true
   mcbarbatos.mcparty.tool.*:
     description: Every MCParty AI tool.
@@ -89,6 +92,12 @@ permissions:
   mcbarbatos.mcparty.enderchest:
     description: Open the ender chest of your party with /mcparty enderchest. Needs MCMultiverse or MCRealm.
     default: true
+  mcbarbatos.mcparty.inventory.set:
+    description: Decide whether parties have an inventory with /mcparty inventory set <true|false>.
+    default: op
+  mcbarbatos.mcparty.enderchest.set:
+    description: Decide whether parties have an ender chest with /mcparty enderchest set <true|false>.
+    default: op
   mcbarbatos.mcparty.ask:
     description: Ask the AI about MCParty with /mcparty ask. Needs MCAgentsChat.
     default: true
@@ -100,6 +109,9 @@ permissions:
     default: op
   mcbarbatos.mcparty.settings:
     description: Let the AI read and change the settings of MCParty for you.
+    default: op
+  mcbarbatos.mcparty.files:
+    description: Let the AI read and change text files in the folder of MCParty for you.
     default: op
   mcbarbatos.mcparty.tool.mcparty_my_party:
     description: "AI tool: Read your party."

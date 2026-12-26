@@ -3,6 +3,7 @@ package io.github.mcbarbatos.mcparty.common;
 import io.github.mcbarbatos.mcparty.api.Party;
 import io.github.mcbarbatos.mcparty.api.PartyMember;
 import io.github.mcbarbatos.mcparty.api.PartyServer;
+import io.github.mcbarbatos.mcparty.api.PartyStorage;
 import io.github.mcbarbatos.mcparty.api.PartyStore;
 import io.github.mcbarbatos.mcparty.common.storage.PartyStores;
 import io.github.mcengine.mclibs.api.account.Account;
@@ -18,10 +19,12 @@ import java.lang.reflect.Proxy;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -45,6 +48,7 @@ class MCPartyProviderTest {
 
     private final Map<UUID, String> online = new HashMap<>(Map.of(STEVE, "Steve", ALEX, "Alex", ZOE, "Zoe"));
     private final List<String> events = new ArrayList<>();
+    private final Set<PartyStorage> enabled = EnumSet.allOf(PartyStorage.class);
     /** What the inventories answer to a delete with an heir. */
     private CompletableFuture<Boolean> deleted = CompletableFuture.completedFuture(true);
     private PartyStore store;
@@ -86,6 +90,21 @@ class MCPartyProviderTest {
         @Override
         public void closeMenu(UUID player) {
             events.add("closed for " + online.get(player));
+        }
+
+        @Override
+        public boolean isStorageEnabled(PartyStorage storage) {
+            return enabled.contains(storage);
+        }
+
+        @Override
+        public CompletableFuture<Void> setStorageEnabled(PartyStorage storage, boolean on) {
+            if (on) {
+                enabled.add(storage);
+            } else {
+                enabled.remove(storage);
+            }
+            return CompletableFuture.completedFuture(null);
         }
     }
 
@@ -224,6 +243,22 @@ class MCPartyProviderTest {
             LockSupport.parkNanos(20_000_000);
         }
         assertTrue(done.getAsBoolean());
+    }
+
+    @Test
+    void eachStorageHasItsOwnSwitch() {
+        partyOfSteveAndAlex();
+        this.provider.setStorageEnabled(PartyStorage.INVENTORY, false).join();
+        assertFalse(this.provider.isStorageEnabled(PartyStorage.INVENTORY));
+        refused("Parties have no inventory on this server.", this.provider.openInventory(ALEX, 1));
+        AgentTool tool = this.provider.agentTools("node").stream()
+                .filter(found -> found.getName().equals("mcparty_open_items")).findFirst().orElseThrow();
+        assertEquals("It did not work: Parties have no inventory on this server.",
+                tool.execute(Map.of("kind", "inventory"), ToolCaller.player(ALEX)).join());
+        assertTrue(this.provider.openEnderChest(ALEX, 1).join());
+        assertEquals(List.of("openEnderChest 1"), this.events);
+        this.provider.disbandParty(STEVE).join();
+        assertTrue(this.events.contains("items to Steve"), "a switch never keeps items from the leader");
     }
 
     @Test

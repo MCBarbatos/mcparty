@@ -20,6 +20,9 @@ nothing.
 
 ## Items
 
+A party has no inventory and no ender chest until an operator switches them on, each by itself, with `/party inventory set true` and
+`/party enderchest set true`. See [Commands and Permissions](commands.md).
+
 MCMultiverse or MCRealm keeps the inventory and the ender chest of each party, under the account type `party` and the id of the party.
 Every member can open them. Members on one server can look at the same page together. A page that is open on another server opens when
 it is closed there. With MCRealm a party has its own items in each realm.

@@ -1,6 +1,6 @@
 ---
 name: mcparty-open-items
-description: Lets another plugin show a player the shared inventory or ender chest of their party in MCParty. Use it for a chest block, an NPC or a menu button. Needs MCMultiverse or MCRealm on the server.
+description: Lets another plugin show a player the shared inventory or ender chest of their party in MCParty. Use it for a chest block, an NPC or a menu button. Needs MCMultiverse or MCRealm on the server, and the inventory or ender chest switched on.
 metadata:
   tags: agents/skill plugin/mcparty
   updated: "2026-12-26"
@@ -20,6 +20,8 @@ Not for reading or changing items without a menu.
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
 - MCLibs and MCParty on the server.
+- The inventory or the ender chest switched on by the server with `/party inventory set true` or `/party enderchest set true`. Both are
+  off at first.
 - `plugin.yml` of your plugin. Use `depend` instead when your plugin is useless without MCParty.
 
 ```yaml
@@ -93,7 +95,9 @@ public final class PartyChest {
    `CompletableFuture<Boolean> openEnderChest(UUID player, int page)`. Pages start at 1.
 3. The answer is `true` when the menu opened. `false` means the player was told why, for example because the page
    is open on another server.
-4. The future fails when the player is in no party, or when neither MCMultiverse nor MCRealm runs.
+4. The future fails when the player is in no party, when neither MCMultiverse nor MCRealm runs, or when the server switched this storage
+   off. `provider().isStorageEnabled(PartyStorage.ENDERCHEST)` tells it before, for example to hide your button. `PartyStorage` is in
+   `io.github.mcbarbatos.mcparty.api`. Leave `setStorageEnabled` to a menu for operators: it changes every party.
 5. MCMultiverse and MCRealm save the items when the menu closes. Do not cancel or copy clicks in that menu.
 
 Every function returns at once. The `CompletableFuture` completes on another thread, so go back to the thread of the player before you

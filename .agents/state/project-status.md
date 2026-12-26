@@ -15,6 +15,7 @@ updated: 2026-12-26
 
 - Parties, invites, members, leader transfer and disbanding: complete, see [[party-model]]
 - Items through MCMultiverse or MCRealm, given back to the leader: complete, see [[0002-items-through-account-inventories]]
+- Separate switches for the inventory and the ender chest, off at first: complete, see [[0004-item-switches]]
 - SQLite, MySQL, MariaDB, PostgreSQL, MongoDB and central storage: complete
 - 11 AI tools, `ask` and `chat`, settings in the database of MCLibs: complete, see [[0003-settings-from-mclibs]]
 - Published skills for developers under `skills/`: complete
@@ -29,8 +30,8 @@ updated: 2026-12-26
 ## Versions and Environment
 
 - `project-version=0.1.0` in `gradle.properties`.
-- MCLibs `0.9.0`, server API `26.4-R0.1-SNAPSHOT`, Java 25.
+- MCLibs `0.12.0`, server API `26.4-R0.1-SNAPSHOT`, Java 25.
 
 ## Last Change
 
-- [[2026-12-26-first-version|First Version]]
+- [[2026-12-26-item-switches|Item Switches]]

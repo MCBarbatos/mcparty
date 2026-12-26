@@ -7,7 +7,8 @@ SpigotMC, PaperMC and Folia.
 - **Unique names.** A party name uses only `a-z`, `0-9` and `-`. Two parties never have the same name, and the name of a disbanded
   party is free at once.
 - **Shared items.** With [MCMultiverse](https://github.com/MCMultiverse/mcmultiverse) or [MCRealm](https://github.com/MCRealm/mcrealm)
-  installed, a party has its own inventory and ender chest. Without them everything else works.
+  installed, a party can have its own inventory and ender chest. Both are off at first: `/party inventory set true` and
+  `/party enderchest set true` switch them on.
 - **No item is lost.** When a party ends, its items go to the leader: into the inventory, then into the ender chest, and the rest
   drops where the leader stands.
 - **Talk to it.** `/mcparty ask make Steve the leader` works with MCAgents and MCAgentsChat.
@@ -17,7 +18,7 @@ SpigotMC, PaperMC and Folia.
 ## Requirements
 
 - Java 25 and a SpigotMC, PaperMC or Folia server for Minecraft 26.3 or 26.4.
-- [MCLibs](https://github.com/MCEngine/mclibs) 0.9.0 or newer.
+- [MCLibs](https://github.com/MCEngine/mclibs) 0.12.0 or newer.
 - Optional: MCMultiverse 0.12.0 or MCRealm 0.12.0 for party items, MCAgents 9.0.0 and MCAgentsChat 0.14.0 for the AI.
 
 ## Start

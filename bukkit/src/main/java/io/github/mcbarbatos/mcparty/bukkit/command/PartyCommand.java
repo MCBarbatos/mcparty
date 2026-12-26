@@ -1,6 +1,7 @@
 package io.github.mcbarbatos.mcparty.bukkit.command;
 
 import io.github.mcbarbatos.mcparty.api.Party;
+import io.github.mcbarbatos.mcparty.api.PartyStorage;
 import io.github.mcbarbatos.mcparty.common.MCPartyProvider;
 import io.github.mcbarbatos.mcparty.common.PartyText;
 import io.github.mcengine.mclibs.bukkit.message.Messages;
@@ -14,6 +15,7 @@ import org.bukkit.entity.Player;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiFunction;
@@ -26,6 +28,8 @@ public final class PartyCommand implements TabExecutor {
     /** What every permission node starts with. */
     public static final String PERMISSION = "mcbarbatos.mcparty";
     private static final int MAX_LISTED = 50;
+    private static final String SET = "set";
+    private static final List<String> SWITCH = List.of("true", "false");
 
     /**
      * One subcommand of a player.
@@ -105,7 +109,9 @@ public final class PartyCommand implements TabExecutor {
         String name = args.length == 0 ? "help" : args[0].toLowerCase(Locale.ROOT);
         Sub sub = this.subs.stream().filter(known -> known.name().equals(name)).findFirst().orElse(null);
         String text = String.join(" ", Arrays.asList(args).subList(Math.min(1, args.length), args.length)).strip();
-        if (sub == null) {
+        if (args.length > 1 && args[1].equalsIgnoreCase(SET) && storage(name).isPresent()) {
+            set(sender, label, storage(name).get(), args);
+        } else if (sub == null) {
             help(sender, label);
         } else if (!sender.hasPermission(sub.permission())) {
             this.messages.error(sender, "You may not do that.");
@@ -117,6 +123,34 @@ public final class PartyCommand implements TabExecutor {
             run(player, sub, text);
         }
         return true;
+    }
+
+    private static Optional<PartyStorage> storage(String name) {
+        return Arrays.stream(PartyStorage.values()).filter(storage -> storage.key().equals(name)).findFirst();
+    }
+
+    private static String setPermission(PartyStorage storage) {
+        return PERMISSION + '.' + storage.key() + '.' + SET;
+    }
+
+    /** Switches the storage of every party, which the console may do too. */
+    private void set(CommandSender sender, String label, PartyStorage storage, String[] args) {
+        String value = args.length == 3 ? args[2].toLowerCase(Locale.ROOT) : "";
+        if (!sender.hasPermission(setPermission(storage))) {
+            this.messages.error(sender, "You may not do that.");
+        } else if (!SWITCH.contains(value)) {
+            this.messages.error(sender, "Usage: /" + label + " " + storage.key() + " set <true|false>");
+        } else {
+            boolean enabled = Boolean.parseBoolean(value);
+            this.provider.setStorageEnabled(storage, enabled).whenComplete((done, error) -> {
+                if (error != null) {
+                    this.messages.error(sender, "It was not saved: " + ErrorText.of(error));
+                } else {
+                    this.messages.success(sender, enabled ? "Every party has its own " + storage.key() + " now."
+                            : "Parties have no " + storage.key() + " anymore. Stored items stay and come back with set true.");
+                }
+            });
+        }
     }
 
     private void run(Player player, Sub sub, String text) {
@@ -138,6 +172,9 @@ public final class PartyCommand implements TabExecutor {
     private void help(CommandSender sender, String label) {
         this.subs.stream().filter(sub -> sender.hasPermission(sub.permission())).forEach(sub -> this.messages.info(sender,
                 "/" + label + " " + sub.name() + (sub.arguments().isEmpty() ? "" : " " + sub.arguments()) + ": " + sub.about()));
+        Arrays.stream(PartyStorage.values()).filter(storage -> sender.hasPermission(setPermission(storage)))
+                .forEach(storage -> this.messages.info(sender, "/" + label + " " + storage.key()
+                        + " set <true|false>: Decide whether parties have one"));
     }
 
     @Override
@@ -146,6 +183,13 @@ public final class PartyCommand implements TabExecutor {
         if (args.length == 1) {
             return this.subs.stream().filter(sub -> sender.hasPermission(sub.permission())).map(Sub::name)
                     .filter(name -> name.startsWith(typed)).toList();
+        }
+        Optional<PartyStorage> storage = storage(args[0].toLowerCase(Locale.ROOT));
+        if (storage.isPresent()) {
+            List<String> words = args.length == 2 ? List.of(SET)
+                    : args.length == 3 && args[1].equalsIgnoreCase(SET) ? SWITCH : List.of();
+            return sender.hasPermission(setPermission(storage.get()))
+                    ? words.stream().filter(word -> word.startsWith(typed)).toList() : List.of();
         }
         // A member can be offline and is then typed; the list of members would need the storage.
         return args.length == 2 && List.of("invite", "kick", "transfer").contains(args[0].toLowerCase(Locale.ROOT))

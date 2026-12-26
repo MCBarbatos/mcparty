@@ -4,6 +4,7 @@ import io.github.mcbarbatos.mcparty.api.Party;
 import io.github.mcbarbatos.mcparty.api.PartyMember;
 import io.github.mcbarbatos.mcparty.api.PartyOutcome;
 import io.github.mcbarbatos.mcparty.api.PartyServer;
+import io.github.mcbarbatos.mcparty.api.PartyStorage;
 import io.github.mcbarbatos.mcparty.api.PartyStore;
 import io.github.mcengine.mclibs.api.account.AccountNames;
 
@@ -175,8 +176,8 @@ final class PartyService {
         });
     }
 
-    CompletableFuture<Boolean> open(UUID player, boolean enderChest, int page) {
-        return run(() -> this.items.open(player, of(player), enderChest, page)).thenCompose(opened -> opened);
+    CompletableFuture<Boolean> open(UUID player, PartyStorage storage, int page) {
+        return run(() -> this.items.open(player, of(player), storage, page)).thenCompose(opened -> opened);
     }
 
     CompletableFuture<Void> joined(PartyMember player) {

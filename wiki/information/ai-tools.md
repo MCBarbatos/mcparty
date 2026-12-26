@@ -19,7 +19,7 @@ The AI does only what the asking player may do. Every tool has the node `mcbarba
 | `mcparty_kick` | everyone | Remove a member. |
 | `mcparty_transfer_leader` | everyone | Make a member the leader. |
 | `mcparty_disband` | everyone | Delete your party. |
-| `mcparty_open_items` | everyone | Open the inventory or the ender chest of your party. |
+| `mcparty_open_items` | everyone | Open the inventory or the ender chest of your party, when the server switched it on. |
 
 `mcparty_rename`, `mcparty_leave`, `mcparty_kick`, `mcparty_transfer_leader` and `mcparty_disband` ask the player to confirm, unless
 their `/agents mode` is `agentic`. In the mode `manual` every tool asks.

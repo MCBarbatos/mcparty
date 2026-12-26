@@ -2,7 +2,8 @@
 
 ## Install
 
-1. Copy `MCParty-{version}.jar` and the MCLibs jar into `plugins/`. Add MCMultiverse or MCRealm when parties should have items.
+1. Copy `MCParty-{version}.jar` and the MCLibs jar into `plugins/`. Add MCMultiverse or MCRealm when parties should have items, and
+   switch the items on with `/party inventory set true` and `/party enderchest set true`.
 2. Start the server. MCParty runs at once and keeps the parties in `plugins/MCParty/mcparty.db`.
 3. Change a setting only when you need to, see [Configuration](../information/configuration.md).
 

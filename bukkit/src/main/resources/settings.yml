@@ -3,6 +3,11 @@ party:
   max_members: 8
   # How long an invite is open, in seconds.
   invite_seconds: 60
+  # Whether every party has an inventory and an ender chest that its members share. MCMultiverse or MCRealm keeps
+  # the items, so one of the two must be installed. /party inventory set <true|false> and
+  # /party enderchest set <true|false> change them without a restart.
+  inventory: false
+  enderchest: false
 
 # Where MCParty keeps the parties. type is sqlite (default, one file in this
 # folder, nothing to set up), mysql (also for MariaDB), postgresql, mongodb or
