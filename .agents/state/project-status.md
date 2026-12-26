@@ -34,4 +34,4 @@ updated: 2026-12-26
 
 ## Last Change
 
-- [[2026-12-26-item-switches|Item Switches]]
+- [[2026-12-26-folder-only-for-sqlite|Folder Only for SQLite]]

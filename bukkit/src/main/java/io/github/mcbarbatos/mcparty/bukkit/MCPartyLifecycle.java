@@ -53,7 +53,6 @@ final class MCPartyLifecycle implements Listener {
     void start() {
         try {
             PluginSettings.load(this.plugin);
-            this.plugin.getDataFolder().mkdirs();
             this.store = PartyStoreFactory.open(this.plugin.getConfig(), this.plugin.getDataFolder().toPath());
         } catch (RuntimeException e) {
             this.plugin.getLogger().log(Level.SEVERE, "MCParty could not start: " + ErrorText.of(e), e);
