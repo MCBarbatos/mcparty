@@ -32,7 +32,7 @@ updated: 2026-12-26
 ## Tests
 
 - `PartyStoreContractTest`: the same promises for every storage. SQLite always runs, the others when their variable is set: `wiki/environments/env.md`.
-- `MCPartyProviderTest`: the rules, the items after a party ends, and the tool for the leader.
+- `MCPartyProviderTest`: the rules, the items after a party ends, the item switches, and the tool for the leader.
 - `PluginDescriptorTest`: `plugin.yml` against the commands and tools in the code.
 
 `build/`, `.gradle/` and `.agents/plans/` are generated or local and never committed.

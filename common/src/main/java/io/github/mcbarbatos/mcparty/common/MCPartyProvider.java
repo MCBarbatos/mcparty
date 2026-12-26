@@ -3,6 +3,7 @@ package io.github.mcbarbatos.mcparty.common;
 import io.github.mcbarbatos.mcparty.api.Party;
 import io.github.mcbarbatos.mcparty.api.PartyMember;
 import io.github.mcbarbatos.mcparty.api.PartyServer;
+import io.github.mcbarbatos.mcparty.api.PartyStorage;
 import io.github.mcbarbatos.mcparty.api.PartyStore;
 import io.github.mcbarbatos.mcparty.common.agent.PartyTools;
 import io.github.mcengine.mclibs.api.account.AccountInventories;
@@ -25,6 +26,7 @@ import java.util.logging.Logger;
  */
 public final class MCPartyProvider {
 
+    private final PartyServer server;
     private final PartyService parties;
     private final PartyItems items;
 
@@ -49,6 +51,7 @@ public final class MCPartyProvider {
      */
     public MCPartyProvider(PartyStore store, PartyServer server, Supplier<Optional<AccountInventories>> inventories,
                            Limits limits, Executor executor, Logger logger) {
+        this.server = server;
         this.items = new PartyItems(inventories, store, server, logger);
         this.parties = new PartyService(store, server, new PartyInvites(limits.inviteLife(), System::nanoTime), this.items,
                 limits.maxMembers(), executor);
@@ -180,25 +183,47 @@ public final class MCPartyProvider {
     // ---- items -----------------------------------------------------------
 
     /**
-     * Shows a player an inventory page of their party. Needs MCMultiverse or MCRealm.
+     * Reports whether parties own an inventory or an ender chest.
+     *
+     * @param storage Which of the two.
+     * @return True when the server switched it on. Both are off at first.
+     */
+    public boolean isStorageEnabled(PartyStorage storage) {
+        return this.server.isStorageEnabled(storage);
+    }
+
+    /**
+     * Switches the inventory or the ender chest of every party on or off. It counts at once on this server, and after
+     * a restart on others that share its settings. No item is deleted. Call it on the server thread.
+     *
+     * @param storage Which of the two.
+     * @param enabled Whether parties have it.
+     * @return Completes when it is saved.
+     */
+    public CompletableFuture<Void> setStorageEnabled(PartyStorage storage, boolean enabled) {
+        return this.server.setStorageEnabled(storage, enabled);
+    }
+
+    /**
+     * Shows a player an inventory page of their party. Needs MCMultiverse or MCRealm, and fails when it is switched off.
      *
      * @param player The online player.
      * @param page   The page, from 1.
      * @return True when it opened; otherwise the player was told why.
      */
     public CompletableFuture<Boolean> openInventory(UUID player, int page) {
-        return this.parties.open(player, false, page);
+        return this.parties.open(player, PartyStorage.INVENTORY, page);
     }
 
     /**
-     * Shows a player an ender chest page of their party. Needs MCMultiverse or MCRealm.
+     * Shows a player an ender chest page of their party. Needs MCMultiverse or MCRealm, and fails when it is switched off.
      *
      * @param player The online player.
      * @param page   The page, from 1.
      * @return True when it opened; otherwise the player was told why.
      */
     public CompletableFuture<Boolean> openEnderChest(UUID player, int page) {
-        return this.parties.open(player, true, page);
+        return this.parties.open(player, PartyStorage.ENDERCHEST, page);
     }
 
     // ---- for MCParty itself ----------------------------------------------

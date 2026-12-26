@@ -8,10 +8,12 @@ There are two ways to change a setting:
 * **Ask the AI:** `/mcparty chat` or `/mcparty ask <text>`, such as "allow 12 players in a party". This needs MCAgents and
   MCAgentsChat, and the node `mcbarbatos.mcparty.settings`, which operators have. The AI never gets a password, token or key:
   you type it in the chat when you are asked, and it goes straight into the database, encrypted.
-* **By hand:** write only the keys you want to change into a new `plugins/MCParty/config.yml` and restart. The plugin
-  moves them into the database and renames the file to `config.yml.moved`. An old `config.yml` moves the same way.
+* **By command:** `/mclibs settings set MCParty <setting> <value>`, in the game or in the console, for operators. `/mclibs settings get
+  MCParty` shows every setting. A password, token or key is set with `/mclibs settings secret MCParty <setting>`: you type it
+  after the command, when you are asked.
 
-A change counts after a restart. [Settings of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/settings.md)
+A change counts after a restart, except `/party inventory set` and `/party enderchest set`, which count at once.
+[Settings of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/settings.md)
 explains how servers share settings, the key file, and settings of one server only.
 
 When MCLibs uses a shared database, MCParty keeps its data there too. Set `database.type` only when MCParty should use
@@ -23,6 +25,8 @@ another one.
 | --- | --- | --- |
 | `party.max_members` | `8` | How many players a party may have, its leader included. A party that is larger already keeps its members. |
 | `party.invite_seconds` | `60` | How long an invite is open. |
+| `party.inventory` | `false` | Whether parties have an inventory. `/party inventory set <true\|false>` changes it. Needs MCMultiverse or MCRealm. |
+| `party.enderchest` | `false` | Whether parties have an ender chest. `/party enderchest set <true\|false>` changes it. Needs MCMultiverse or MCRealm. |
 | `database.type` | `sqlite` | Where the parties are: `sqlite`, `mysql` (also for MariaDB), `postgresql`, `mongodb` or `central`. |
 | `database.sqlite.file` | `mcparty.db` | File name inside `plugins/MCParty/`. |
 | `database.mysql.host`, `.port`, `.database`, `.username`, `.password` | `localhost`, `3306`, `mcparty`, `root`, empty | The MySQL or MariaDB server. |

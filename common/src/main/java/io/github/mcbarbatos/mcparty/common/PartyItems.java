@@ -2,6 +2,7 @@ package io.github.mcbarbatos.mcparty.common;
 
 import io.github.mcbarbatos.mcparty.api.Party;
 import io.github.mcbarbatos.mcparty.api.PartyServer;
+import io.github.mcbarbatos.mcparty.api.PartyStorage;
 import io.github.mcbarbatos.mcparty.api.PartyStore;
 import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcengine.mclibs.api.account.AccountInventories;
@@ -47,11 +48,14 @@ final class PartyItems {
         }));
     }
 
-    CompletableFuture<Boolean> open(UUID viewer, Party party, boolean enderChest, int page) {
+    CompletableFuture<Boolean> open(UUID viewer, Party party, PartyStorage storage, int page) {
+        if (!this.server.isStorageEnabled(storage)) {
+            throw new PartyException("Parties have no " + storage.key() + " on this server.");
+        }
         AccountInventories service = this.inventories.get().orElseThrow(() ->
                 new PartyException("Parties have no items on this server. That needs MCMultiverse or MCRealm."));
         this.viewers.put(viewer, party.id());
-        return enderChest ? service.openEnderChest(viewer, account(party.id()), page)
+        return storage == PartyStorage.ENDERCHEST ? service.openEnderChest(viewer, account(party.id()), page)
                 : service.openInventory(viewer, account(party.id()), page);
     }
 
