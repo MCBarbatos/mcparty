@@ -1,0 +1,13 @@
+---
+name: History Index
+description: Reverse-chronological index of all change records.
+tags:
+  - agents/history
+updated: 2026-12-26
+---
+
+# History Index
+
+## 2026
+
+- 2026-12-26: [[2026-12-26-first-version|First Version]]

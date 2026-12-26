@@ -1,0 +1,36 @@
+---
+name: Project Status
+description: Current state of the mcparty repository, as last verified.
+tags:
+  - agents/state
+updated: 2026-12-26
+---
+
+# Project Status
+
+> [!abstract] Snapshot
+> mcparty builds MCParty `0.1.0`: parties with a leader, a shared inventory and a shared ender chest, for SpigotMC, PaperMC and Folia.
+
+## Implemented Capabilities
+
+- Parties, invites, members, leader transfer and disbanding: complete, see [[party-model]]
+- Items through MCMultiverse or MCRealm, given back to the leader: complete, see [[0002-items-through-account-inventories]]
+- SQLite, MySQL, MariaDB, PostgreSQL, MongoDB and central storage: complete
+- 11 AI tools, `ask` and `chat`, settings in the database of MCLibs: complete, see [[0003-settings-from-mclibs]]
+- Published skills for developers under `skills/`: complete
+
+## Build and Test Health
+
+| Check | Command | Last Result | Verified |
+| --- | --- | --- | --- |
+| Build and tests | `./gradlew build` | passed | 2026-12-26 |
+| Storage contract on SQLite, MySQL, MariaDB, PostgreSQL, MongoDB and the central server | `./gradlew :common:test` with the `MCPARTY_TEST_` variables | passed | 2026-12-26 |
+
+## Versions and Environment
+
+- `project-version=0.1.0` in `gradle.properties`.
+- MCLibs `0.9.0`, server API `26.4-R0.1-SNAPSHOT`, Java 25.
+
+## Last Change
+
+- [[2026-12-26-first-version|First Version]]
