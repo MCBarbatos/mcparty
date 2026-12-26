@@ -18,7 +18,7 @@ updated: 2026-12-26
 - Java 25 toolchain, Gradle multi-project with the committed wrapper, `io.github.mcengine.build-logic` 0.6.0 (`build.gradle`)
 - MCLibs 0.12.0 (`mclibs-*`, `compileOnly`, from GitHub Packages)
 - Storage: SQLite (default), MySQL, MariaDB, PostgreSQL, MongoDB and the central server
-- Version 0.2.0 in `project-version` of `gradle.properties`, group `io.github.mcbarbatos`
+- Version 0.2.1 in `project-version` of `gradle.properties`, group `io.github.mcbarbatos`
 
 ## Repository Map
 
