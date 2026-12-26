@@ -1,0 +1,15 @@
+// Pure Java: no server type may appear here.
+dependencies {
+    api project(':api')
+    // The MCLibs plugin provides these at runtime.
+    compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
+    compileOnly 'io.github.mcengine:mclibs-common:0.9.0'
+    compileOnly 'com.zaxxer:HikariCP:7.1.0'
+    compileOnly 'org.mongodb:mongodb-driver-sync:5.17.0'
+    // Every server ships Gson.
+    compileOnly 'com.google.code.gson:gson:2.15.0'
+
+    testRuntimeOnly 'org.xerial:sqlite-jdbc:3.55.0.0'
+    testRuntimeOnly 'org.postgresql:postgresql:42.7.15'
+    testRuntimeOnly 'com.mysql:mysql-connector-j:26.10.0'
+}
