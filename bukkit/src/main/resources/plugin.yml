@@ -13,8 +13,11 @@ description: Parties with a leader, a shared inventory and a shared ender chest
 commands:
   mcparty:
     description: Create a party, invite players and open its items.
+    # The server sends this line to everyone, so it names no subcommand. The help lists what the reader may use.
     usage: /mcparty help
     aliases: [party]
+    # Any one of them is enough. The server hides the command from a player who has none.
+    permission: mcbarbatos.mcparty.create;mcbarbatos.mcparty.name;mcbarbatos.mcparty.invite;mcbarbatos.mcparty.accept;mcbarbatos.mcparty.leave;mcbarbatos.mcparty.kick;mcbarbatos.mcparty.transfer;mcbarbatos.mcparty.disband;mcbarbatos.mcparty.info;mcbarbatos.mcparty.list;mcbarbatos.mcparty.inventory;mcbarbatos.mcparty.enderchest;mcbarbatos.mcparty.inventory.set;mcbarbatos.mcparty.enderchest.set;mcbarbatos.mcparty.version;mcbarbatos.mcparty.ask;mcbarbatos.mcparty.chat
 
 permissions:
   mcbarbatos.mcparty.*:
