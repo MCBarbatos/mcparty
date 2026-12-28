@@ -175,6 +175,9 @@ public final class PartyCommand implements TabExecutor {
         Arrays.stream(PartyStorage.values()).filter(storage -> sender.hasPermission(setPermission(storage)))
                 .forEach(storage -> this.messages.info(sender, "/" + label + " " + storage.key()
                         + " set <true|false>: Decide whether parties have one"));
+        if (sender.hasPermission(PERMISSION + ".version")) {
+            this.messages.info(sender, "/" + label + " version check: Check for a newer version");
+        }
     }
 
     @Override
@@ -192,9 +195,11 @@ public final class PartyCommand implements TabExecutor {
                     ? words.stream().filter(word -> word.startsWith(typed)).toList() : List.of();
         }
         // A member can be offline and is then typed; the list of members would need the storage.
-        return args.length == 2 && List.of("invite", "kick", "transfer").contains(args[0].toLowerCase(Locale.ROOT))
+        String name = args[0].toLowerCase(Locale.ROOT);
+        return args.length == 2 && List.of("invite", "kick", "transfer").contains(name)
+                && sender.hasPermission(PERMISSION + '.' + name)
                 ? Bukkit.getOnlinePlayers().stream().filter(player -> !(sender instanceof Player self) || self.canSee(player))
-                        .map(Player::getName).filter(name -> name.toLowerCase(Locale.ROOT).startsWith(typed)).toList()
+                        .map(Player::getName).filter(online -> online.toLowerCase(Locale.ROOT).startsWith(typed)).toList()
                 : List.of();
     }
 }

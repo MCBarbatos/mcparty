@@ -1,5 +1,6 @@
 // The MCLibs plugin provides these at runtime.
 dependencies {
+    testImplementation 'org.mockito:mockito-core:5.25.0'
     compileOnly 'io.github.mcengine:mclibs-api:0.12.0'
     compileOnly 'io.github.mcengine:mclibs-common:0.12.0'
     compileOnly 'io.github.mcengine:mclibs-bukkit:0.12.0'
