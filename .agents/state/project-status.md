@@ -3,7 +3,7 @@ name: Project Status
 description: Current state of the mcparty repository, as last verified.
 tags:
   - agents/state
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 
 # Project Status
@@ -24,7 +24,7 @@ updated: 2026-12-26
 
 | Check | Command | Last Result | Verified |
 | --- | --- | --- | --- |
-| Build and tests | `./gradlew build` | passed | 2026-12-26 |
+| Build and tests | `./gradlew build` | passed | 2026-12-28 |
 | Storage contract on SQLite, MySQL, MariaDB, PostgreSQL, MongoDB and the central server | `./gradlew :common:test` with the `MCPARTY_TEST_` variables | passed | 2026-12-26 |
 
 ## Versions and Environment
@@ -34,4 +34,4 @@ updated: 2026-12-26
 
 ## Last Change
 
-- [[2026-12-26-folder-only-for-sqlite|Folder Only for SQLite]]
+- [[2026-12-28-command-visibility|Command Visibility]]
