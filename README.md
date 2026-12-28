@@ -18,7 +18,7 @@ SpigotMC, PaperMC and Folia.
 ## Requirements
 
 - Java 25 and a SpigotMC, PaperMC or Folia server for Minecraft 26.3 or 26.4.
-- [MCLibs](https://github.com/MCEngine/mclibs) 0.12.0 or newer.
+- [MCLibs](https://github.com/MCEngine/mclibs) 0.14.0 or newer.
 - Optional: MCMultiverse 0.12.0 or MCRealm 0.12.0 for party items, MCAgents 9.0.0 and MCAgentsChat 0.14.0 for the AI.
 
 ## Start

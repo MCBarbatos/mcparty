@@ -43,6 +43,26 @@ costs few tokens. It asks before it changes something, as your `/agents mode` sa
 the next message. Changing settings also needs `mcbarbatos.mcparty.settings`, and
 reading or changing files in the folder of MCParty needs `mcbarbatos.mcparty.files`. Operators have both.
 
+## Event and audit log
+
+MCParty writes what happens to the log of MCLibs. `/mcparty log events` shows it, and `/mcparty log audit` shows who changed what.
+Both need `mcbarbatos.mcparty.log`, which operators have. Whoever has it can also ask the AI, with `/mcparty ask`.
+
+| Entry | Log | What it says |
+| --- | --- | --- |
+| `party.created` | audit | A party was created: its id, name and leader. |
+| `party.renamed` | audit | A party got another name. |
+| `party.joined` | audit | A player joined. |
+| `party.left` | audit | A player left or was removed. The entry says who did it. |
+| `party.leader_changed` | audit | The lead went to another member. |
+| `party.disbanded` | audit | A party ended. |
+| `party.items_returned` | audit | The items of an ended party were given back. |
+
+Every use of a command, every menu a player opens, every use of an AI tool, each changed setting, failed and slow
+database calls, warnings, the start and the stop are written too. The log never holds chat, passwords, tokens, keys,
+addresses, coordinates or items. [The log of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/logs.md)
+explains the filters and how long entries are kept.
+
 ## All permissions
 
 - `mcbarbatos.mcparty.*` grants every command and AI tool.

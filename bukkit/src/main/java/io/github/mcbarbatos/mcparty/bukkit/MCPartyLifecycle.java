@@ -3,15 +3,18 @@ package io.github.mcbarbatos.mcparty.bukkit;
 import io.github.mcbarbatos.mcparty.api.PartyStore;
 import io.github.mcbarbatos.mcparty.bukkit.command.PartyCommand;
 import io.github.mcbarbatos.mcparty.common.MCPartyProvider;
+import io.github.mcbarbatos.mcparty.common.PartyLogEntries;
 import io.github.mcengine.mclibs.api.account.AccountInventories;
 import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
+import io.github.mcengine.mclibs.bukkit.log.PluginLogs;
 import io.github.mcengine.mclibs.bukkit.message.Messages;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformTask;
 import io.github.mcengine.mclibs.bukkit.settings.PluginSettings;
 import io.github.mcengine.mclibs.bukkit.version.PluginVersions;
+import io.github.mcengine.mclibs.common.log.LogContext;
 import io.github.mcengine.mclibs.common.text.ErrorText;
 import org.bukkit.ChatColor;
 import org.bukkit.command.PluginCommand;
@@ -53,7 +56,8 @@ final class MCPartyLifecycle implements Listener {
     void start() {
         try {
             PluginSettings.load(this.plugin);
-            this.store = PartyStoreFactory.open(this.plugin.getConfig(), this.plugin.getDataFolder().toPath());
+            this.store = PluginLogs.of(this.plugin).observe(PartyStore.class,
+                    PartyStoreFactory.open(this.plugin.getConfig(), this.plugin.getDataFolder().toPath()), PartyLogEntries::describe);
         } catch (RuntimeException e) {
             this.plugin.getLogger().log(Level.SEVERE, "MCParty could not start: " + ErrorText.of(e), e);
             this.plugin.getServer().getPluginManager().disablePlugin(this.plugin);
@@ -63,7 +67,7 @@ final class MCPartyLifecycle implements Listener {
         PlatformScheduler scheduler = PlatformSchedulers.create(this.plugin);
         Messages messages = Messages.of(ChatColor.LIGHT_PURPLE, "MCParty");
         this.provider = new MCPartyProvider(this.store, new BukkitPartyServer(this.plugin, scheduler, messages), this::inventories,
-                limits(this.plugin.getConfig()), this.workers, this.plugin.getLogger());
+                limits(this.plugin.getConfig()), work -> this.workers.execute(LogContext.keep(work)), this.plugin.getLogger());
         this.plugin.getServer().getServicesManager()
                 .register(MCPartyProvider.class, this.provider, this.plugin, ServicePriority.Normal);
         bindCommand(new PartyCommand(this.provider, messages));
@@ -88,6 +92,7 @@ final class MCPartyLifecycle implements Listener {
         command.setTabCompleter(executor);
         PluginVersions.enable(this.plugin, COMMAND, PartyCommand.PERMISSION + ".version");
         AgentCommands.enable(this.plugin, COMMAND, PartyCommand.PERMISSION);
+        PluginLogs.enable(this.plugin, COMMAND, PartyCommand.PERMISSION);
     }
 
     /** What another server changed, and items that could not be given back at once. */

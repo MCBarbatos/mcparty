@@ -16,7 +16,7 @@ updated: 2026-12-26
 ## Tech Stack
 
 - Java 25 toolchain, Gradle multi-project with the committed wrapper, `io.github.mcengine.build-logic` 0.6.0 (`build.gradle`)
-- MCLibs 0.12.0 (`mclibs-*`, `compileOnly`, from GitHub Packages)
+- MCLibs 0.14.0 (`mclibs-*`, `compileOnly`, from GitHub Packages)
 - Storage: SQLite (default), MySQL, MariaDB, PostgreSQL, MongoDB and the central server
 - Version 0.2.2 in `project-version` of `gradle.properties`, group `io.github.mcbarbatos`
 
@@ -39,6 +39,7 @@ updated: 2026-12-26
 - The lead goes only to a member, and no item is lost when a party ends: [Party Model](.agents/party/party-model.md).
 - `api` and `common` never import a server type, and nothing that waits runs on a game thread.
 - Never change `project-version` without the owner's approval.
+- Every change is written to the log of MCLibs: `PartyLogEntries` says what a call of `PartyStore` changed. Give a new storage function that changes something a case there, with a test, and never log a secret, chat text, a place or an item.
 
 ## External Integrations
 

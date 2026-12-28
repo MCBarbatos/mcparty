@@ -10,6 +10,7 @@ updated: 2026-12-28
 
 ## 2026
 
+- 2026-12-28: [[2026-12-28-event-and-audit-log|Event and Audit Log]]
 - 2026-12-28: [[2026-12-28-command-visibility|Command Visibility]]
 - 2026-12-26: [[2026-12-26-folder-only-for-sqlite|Folder Only for SQLite]]
 - 2026-12-26: [[2026-12-26-item-switches|Item Switches]]
