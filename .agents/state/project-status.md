@@ -19,6 +19,7 @@ updated: 2026-12-28
 - SQLite, MySQL, MariaDB, PostgreSQL, MongoDB and central storage: complete
 - 11 AI tools, `ask` and `chat`, settings in the database of MCLibs: complete, see [[0003-settings-from-mclibs]]
 - Published skills for developers under `skills/`: complete
+- `/mcparty log`, and every change in the event and audit log of MCLibs: complete, see [[2026-12-28-event-and-audit-log]]
 
 ## Build and Test Health
 
@@ -30,8 +31,8 @@ updated: 2026-12-28
 ## Versions and Environment
 
 - `project-version=0.2.2` in `gradle.properties`.
-- MCLibs `0.12.0`, server API `26.4-R0.1-SNAPSHOT`, Java 25.
+- MCLibs `0.14.0`, server API `26.4-R0.1-SNAPSHOT`, Java 25.
 
 ## Last Change
 
-- [[2026-12-28-command-visibility|Command Visibility]]
+- [[2026-12-28-event-and-audit-log|Event and Audit Log]]
