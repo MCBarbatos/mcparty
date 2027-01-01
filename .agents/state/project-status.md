@@ -3,13 +3,13 @@ name: Project Status
 description: Current state of the mcparty repository, as last verified.
 tags:
   - agents/state
-updated: 2026-12-28
+updated: 2027-01-01
 ---
 
 # Project Status
 
 > [!abstract] Snapshot
-> mcparty builds MCParty `0.3.0`: parties with a leader, a shared inventory and a shared ender chest, for SpigotMC, PaperMC and Folia.
+> mcparty builds MCParty `0.4.0`: parties with a leader, a shared inventory and a shared ender chest, for SpigotMC, PaperMC and Folia.
 
 ## Implemented Capabilities
 
@@ -30,8 +30,8 @@ updated: 2026-12-28
 
 ## Versions and Environment
 
-- `project-version=0.3.0` in `gradle.properties`.
-- MCLibs `0.14.0`, server API `26.4-R0.1-SNAPSHOT`, Java 25.
+- `project-version=0.4.0` in `gradle.properties`.
+- MCLibs `0.15.0`, server API `26.4-R0.1-SNAPSHOT`, Java 25.
 
 ## Last Change
 

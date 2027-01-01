@@ -55,7 +55,7 @@ final class MCPartyLifecycle implements Listener {
     /** Starts the plugin, or disables it when the storage does not open. */
     void start() {
         try {
-            PluginSettings.load(this.plugin);
+            PluginSettings.load(this.plugin, DefaultSettings.YAML);
             this.store = PluginLogs.of(this.plugin).observe(PartyStore.class,
                     PartyStoreFactory.open(this.plugin.getConfig(), this.plugin.getDataFolder().toPath()), PartyLogEntries::describe);
         } catch (RuntimeException e) {
