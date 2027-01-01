@@ -20,7 +20,7 @@ updated: 2026-12-26
 | `common/` | `MCPartyProvider` (the API file), `PartyService` (rules), `PartyInvites` (open invites in memory), `PartyItems` (items through `AccountInventories`), `PartyText` (answers for players and the AI), `PartyException`. |
 | `common/.../storage/` | `PartyStores` (opens one), `JdbcPartyStore` (SQLite, MySQL, MariaDB, PostgreSQL), `MongoPartyStore`, `CentralPartyStore` (`/api/mcparty`), `PartyStoreException`. |
 | `common/.../agent/` | `PartyTools`, the 11 AI tools. |
-| `bukkit/` | `MCPartyPlugin`, `MCPartyLifecycle` (wiring), `PartyStoreFactory` (settings to storage), `BukkitPartyServer`, `command/PartyCommand`. Holds `plugin.yml` and `settings.yml`. |
+| `bukkit/` | `MCPartyPlugin`, `MCPartyLifecycle` (wiring), `PartyStoreFactory` (settings to storage), `BukkitPartyServer`, `command/PartyCommand`. Holds `plugin.yml` and `DefaultSettings`. |
 | `skills/` | Skills for developers of other plugins, public contract only. |
 | `wiki/`, `README.md` | Human documentation and changelogs. |
 
