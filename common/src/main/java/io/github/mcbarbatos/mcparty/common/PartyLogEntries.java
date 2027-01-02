@@ -36,6 +36,11 @@ public final class PartyLogEntries {
         };
     }
 
+    /** An invite is only in memory, so no call of the storage shows it. */
+    static LogDraft invited(UUID party, UUID guest) {
+        return LogDraft.activity("party.invited").player(guest).with("party", party);
+    }
+
     private static LogDraft of(String type, Object[] arguments, Object answer) {
         return LogDraft.audit(type).with("party", arguments[0])
                 .with("result", answer == null || answer == PartyOutcome.DONE ? null : answer.toString().toLowerCase(Locale.ROOT));

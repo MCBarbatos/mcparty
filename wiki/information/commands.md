@@ -19,13 +19,17 @@
 | `/party enderchest [page]` | `mcbarbatos.mcparty.enderchest` | Open the ender chest of your party. |
 | `/party inventory set <true\|false>` | `mcbarbatos.mcparty.inventory.set` | Decide whether parties have an inventory. |
 | `/party enderchest set <true\|false>` | `mcbarbatos.mcparty.enderchest.set` | Decide whether parties have an ender chest. |
+| `/party admin rename <party> <name>` | `mcbarbatos.mcparty.admin.rename` | Rename any party. |
+| `/party admin disband <party>` | `mcbarbatos.mcparty.admin.disband` | End any party. Its leader gets the items. |
 | `/party help` | none | List the commands you may use. |
 | `/party version check` | `mcbarbatos.mcparty.version` | Check for a newer version. |
 
-Everyone has these permissions, except `mcbarbatos.mcparty.version` and the two that end in `.set`, which operators have. Only the leader
+Everyone has these permissions, except `mcbarbatos.mcparty.version`, the two that end in `.set` and the two `admin` ones, which operators have. The console can
+use the `admin` commands too. Only the leader
 can use `name`, `invite`, `kick`, `transfer` and `disband`.
 
-`inventory` and `enderchest` need MCMultiverse or MCRealm, and both are off at first. Each has its own switch:
+Without MCMultiverse or MCRealm, `inventory` and `enderchest` are not in help or tab completion, and typing one answers
+`Plugin MCRealm or MCMultiverse isn't installed.` Both are off at first. Each has its own switch:
 
 - `set` counts at once on this server, and after a restart on other servers that share the settings.
 - Switching off deletes nothing. The items stay stored, come back with `set true`, and go to the leader when the party ends.
@@ -52,6 +56,7 @@ Both need `mcbarbatos.mcparty.log`, which operators have. Whoever has it can als
 | --- | --- | --- |
 | `party.created` | audit | A party was created: its id, name and leader. |
 | `party.renamed` | audit | A party got another name. |
+| `party.invited` | event | A player was invited. |
 | `party.joined` | audit | A player joined. |
 | `party.left` | audit | A player left or was removed. The entry says who did it. |
 | `party.leader_changed` | audit | The lead went to another member. |

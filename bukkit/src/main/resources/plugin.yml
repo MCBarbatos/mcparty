@@ -17,7 +17,7 @@ commands:
     usage: /mcparty help
     aliases: [party]
     # Any one of them is enough. The server hides the command from a player who has none.
-    permission: mcbarbatos.mcparty.create;mcbarbatos.mcparty.name;mcbarbatos.mcparty.invite;mcbarbatos.mcparty.accept;mcbarbatos.mcparty.leave;mcbarbatos.mcparty.kick;mcbarbatos.mcparty.transfer;mcbarbatos.mcparty.disband;mcbarbatos.mcparty.info;mcbarbatos.mcparty.list;mcbarbatos.mcparty.inventory;mcbarbatos.mcparty.enderchest;mcbarbatos.mcparty.inventory.set;mcbarbatos.mcparty.enderchest.set;mcbarbatos.mcparty.version;mcbarbatos.mcparty.ask;mcbarbatos.mcparty.chat;mcbarbatos.mcparty.log
+    permission: mcbarbatos.mcparty.create;mcbarbatos.mcparty.name;mcbarbatos.mcparty.invite;mcbarbatos.mcparty.accept;mcbarbatos.mcparty.leave;mcbarbatos.mcparty.kick;mcbarbatos.mcparty.transfer;mcbarbatos.mcparty.disband;mcbarbatos.mcparty.info;mcbarbatos.mcparty.list;mcbarbatos.mcparty.inventory;mcbarbatos.mcparty.enderchest;mcbarbatos.mcparty.inventory.set;mcbarbatos.mcparty.enderchest.set;mcbarbatos.mcparty.admin.rename;mcbarbatos.mcparty.admin.disband;mcbarbatos.mcparty.version;mcbarbatos.mcparty.ask;mcbarbatos.mcparty.chat;mcbarbatos.mcparty.log
 
 permissions:
   mcbarbatos.mcparty.*:
@@ -38,6 +38,10 @@ permissions:
       mcbarbatos.mcparty.enderchest: true
       mcbarbatos.mcparty.inventory.set: true
       mcbarbatos.mcparty.enderchest.set: true
+      mcbarbatos.mcparty.admin.rename: true
+      mcbarbatos.mcparty.admin.disband: true
+      mcbarbatos.mcparty.tool.mcparty_admin_rename: true
+      mcbarbatos.mcparty.tool.mcparty_admin_disband: true
       mcbarbatos.mcparty.ask: true
       mcbarbatos.mcparty.chat: true
       mcbarbatos.mcparty.version: true
@@ -102,6 +106,12 @@ permissions:
   mcbarbatos.mcparty.enderchest.set:
     description: Decide whether parties have an ender chest with /mcparty enderchest set <true|false>.
     default: op
+  mcbarbatos.mcparty.admin.rename:
+    description: Rename any party with /mcparty admin rename.
+    default: op
+  mcbarbatos.mcparty.admin.disband:
+    description: Delete any party with /mcparty admin disband.
+    default: op
   mcbarbatos.mcparty.ask:
     description: Ask the AI about MCParty with /mcparty ask. Needs MCAgentsChat.
     default: true
@@ -119,6 +129,12 @@ permissions:
     default: op
   mcbarbatos.mcparty.files:
     description: Let the AI read and change text files in the folder of MCParty for you.
+    default: op
+  mcbarbatos.mcparty.tool.mcparty_admin_rename:
+    description: "AI tool: Rename any party."
+    default: op
+  mcbarbatos.mcparty.tool.mcparty_admin_disband:
+    description: "AI tool: Delete any party."
     default: op
   mcbarbatos.mcparty.tool.mcparty_my_party:
     description: "AI tool: Read your party."

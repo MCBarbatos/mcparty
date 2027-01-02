@@ -8,6 +8,7 @@ import io.github.mcbarbatos.mcparty.api.PartyStore;
 import io.github.mcbarbatos.mcparty.common.agent.PartyTools;
 import io.github.mcengine.mclibs.api.account.AccountInventories;
 import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.common.log.PluginLog;
 
 import java.time.Duration;
 import java.util.Collection;
@@ -25,6 +26,9 @@ import java.util.logging.Logger;
  * {@link IllegalArgumentException}; both messages are written for the player.
  */
 public final class MCPartyProvider {
+
+    /** What a person is told who asks for the items of a party while nothing keeps them. */
+    public static final String ITEMS_PLUGIN_MISSING = "Plugin MCRealm or MCMultiverse isn't installed.";
 
     private final PartyServer server;
     private final PartyService parties;
@@ -48,13 +52,14 @@ public final class MCPartyProvider {
      * @param limits      The limits of a party.
      * @param executor    Runs work that waits.
      * @param logger      The logger of the plugin.
+     * @param log         Gets what the storage does not see, such as an invite.
      */
     public MCPartyProvider(PartyStore store, PartyServer server, Supplier<Optional<AccountInventories>> inventories,
-                           Limits limits, Executor executor, Logger logger) {
+                           Limits limits, Executor executor, Logger logger, PluginLog log) {
         this.server = server;
         this.items = new PartyItems(inventories, store, server, logger);
         this.parties = new PartyService(store, server, new PartyInvites(limits.inviteLife(), System::nanoTime), this.items,
-                limits.maxMembers(), executor);
+                limits.maxMembers(), executor, log);
     }
 
     // ---- reading ---------------------------------------------------------
@@ -180,7 +185,39 @@ public final class MCPartyProvider {
         return this.parties.disband(leader);
     }
 
+    // ---- for operators ---------------------------------------------------
+
+    /**
+     * Gives any party another name. Check first that the caller is an operator.
+     *
+     * @param partyName The party.
+     * @param newName   The new unique name.
+     * @return The party.
+     */
+    public CompletableFuture<Party> renameAnyParty(String partyName, String newName) {
+        return this.parties.renameAny(partyName, newName);
+    }
+
+    /**
+     * Deletes any party as {@link #disbandParty} does: its leader gets the items. Check first that the caller is an operator.
+     *
+     * @param partyName The party.
+     * @return The party as it was.
+     */
+    public CompletableFuture<Party> disbandAnyParty(String partyName) {
+        return this.parties.disbandAny(partyName);
+    }
+
     // ---- items -----------------------------------------------------------
+
+    /**
+     * Reports whether a plugin that keeps the items of parties runs now.
+     *
+     * @return True when MCMultiverse or MCRealm runs.
+     */
+    public boolean areItemsAvailable() {
+        return this.items.available();
+    }
 
     /**
      * Reports whether parties own an inventory or an ender chest.

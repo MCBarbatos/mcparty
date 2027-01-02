@@ -7,6 +7,7 @@ import io.github.mcbarbatos.mcparty.api.PartyServer;
 import io.github.mcbarbatos.mcparty.api.PartyStorage;
 import io.github.mcbarbatos.mcparty.api.PartyStore;
 import io.github.mcengine.mclibs.api.account.AccountNames;
+import io.github.mcengine.mclibs.common.log.PluginLog;
 
 import java.util.List;
 import java.util.Map;
@@ -29,14 +30,17 @@ final class PartyService {
     private final PartyItems items;
     private final int maxMembers;
     private final Executor executor;
+    private final PluginLog log;
 
-    PartyService(PartyStore store, PartyServer server, PartyInvites invites, PartyItems items, int maxMembers, Executor executor) {
+    PartyService(PartyStore store, PartyServer server, PartyInvites invites, PartyItems items, int maxMembers, Executor executor,
+                 PluginLog log) {
         this.store = store;
         this.server = server;
         this.invites = invites;
         this.items = items;
         this.maxMembers = maxMembers;
         this.executor = executor;
+        this.log = log;
     }
 
     private <T> CompletableFuture<T> run(Supplier<T> work) {
@@ -74,12 +78,23 @@ final class PartyService {
     CompletableFuture<Party> rename(UUID leader, String text) {
         return run(() -> {
             String name = AccountNames.of(TYPE, text);
-            Party party = led(leader);
-            require(this.store.rename(party.id(), leader, name), name);
-            this.items.name(party.id(), name);
-            tellOthers(party, leader, "Your party is now called " + name + ".");
-            return new Party(party.id(), name, leader, party.members());
+            return rename(led(leader), name, leader);
         });
+    }
+
+    CompletableFuture<Party> renameAny(String current, String text) {
+        return run(() -> {
+            String name = AccountNames.of(TYPE, text);
+            return rename(named(current), name, null);
+        });
+    }
+
+    /** @param silent Who needs no message, null to tell every member. */
+    private Party rename(Party party, String name, UUID silent) {
+        require(this.store.rename(party.id(), party.leader(), name), name);
+        this.items.name(party.id(), name);
+        tellOthers(party, silent, "Your party is now called " + name + ".");
+        return new Party(party.id(), name, party.leader(), party.members());
     }
 
     CompletableFuture<PartyMember> invite(UUID leader, String playerName) {
@@ -96,6 +111,7 @@ final class PartyService {
             if (!this.invites.add(guest.player(), new PartyInvites.Invite(party.id(), leader))) {
                 throw new PartyException(guest.name() + " has your invite already.");
             }
+            this.log.record(PartyLogEntries.invited(party.id(), guest.player()));
             this.server.tell(guest.player(), name(party, leader) + " invites you to the party " + party.name()
                     + ". Join with /party accept " + party.name());
             return guest;
@@ -167,13 +183,18 @@ final class PartyService {
     }
 
     CompletableFuture<Party> disband(UUID leader) {
-        return run(() -> {
-            Party party = led(leader);
-            require(this.store.disband(party.id(), leader), party.name());
-            tellOthers(party, leader, "The party " + party.name() + " was disbanded.");
-            this.items.giveBack(Set.of(leader));
-            return party;
-        });
+        return run(() -> disband(led(leader), leader));
+    }
+
+    CompletableFuture<Party> disbandAny(String name) {
+        return run(() -> disband(named(name), null));
+    }
+
+    private Party disband(Party party, UUID silent) {
+        require(this.store.disband(party.id(), party.leader()), party.name());
+        tellOthers(party, silent, "The party " + party.name() + " was disbanded.");
+        this.items.giveBack(Set.of(party.leader()));
+        return party;
     }
 
     CompletableFuture<Boolean> open(UUID player, PartyStorage storage, int page) {
@@ -196,6 +217,10 @@ final class PartyService {
 
     private Party of(UUID player) {
         return this.store.byPlayer(player).orElseThrow(() -> new PartyException("You are in no party."));
+    }
+
+    private Party named(String name) {
+        return this.store.byName(AccountNames.of(TYPE, name)).orElseThrow(() -> new PartyException("There is no such party."));
     }
 
     private Party led(UUID player) {

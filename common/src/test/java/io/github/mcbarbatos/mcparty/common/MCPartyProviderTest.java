@@ -10,6 +10,8 @@ import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcengine.mclibs.api.account.AccountInventories;
 import io.github.mcengine.mclibs.api.agent.AgentTool;
 import io.github.mcengine.mclibs.api.agent.ToolCaller;
+import io.github.mcengine.mclibs.api.log.LogEntry;
+import io.github.mcengine.mclibs.common.log.PluginLog;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -48,6 +50,7 @@ class MCPartyProviderTest {
 
     private final Map<UUID, String> online = new HashMap<>(Map.of(STEVE, "Steve", ALEX, "Alex", ZOE, "Zoe"));
     private final List<String> events = new ArrayList<>();
+    private final List<LogEntry> logged = new ArrayList<>();
     private final Set<PartyStorage> enabled = EnumSet.allOf(PartyStorage.class);
     /** What the inventories answer to a delete with an heir. */
     private CompletableFuture<Boolean> deleted = CompletableFuture.completedFuture(true);
@@ -67,7 +70,8 @@ class MCPartyProviderTest {
 
     private MCPartyProvider provider(Optional<AccountInventories> inventories) {
         return new MCPartyProvider(this.store, new Server(), () -> inventories,
-                new MCPartyProvider.Limits(2, Duration.ofMinutes(1)), Runnable::run, Logger.getAnonymousLogger());
+                new MCPartyProvider.Limits(2, Duration.ofMinutes(1)), Runnable::run, Logger.getAnonymousLogger(),
+                PluginLog.to(this.logged::add));
     }
 
     private final class Server implements PartyServer {
@@ -186,6 +190,19 @@ class MCPartyProviderTest {
     }
 
     @Test
+    void anOperatorRenamesAndDisbandsAnyPartyAndInvitesAreLogged() {
+        partyOfSteveAndAlex();
+        assertEquals(List.of("party.invited"), this.logged.stream().map(LogEntry::type).toList());
+        String name = this.provider.partyOf(STEVE).join().orElseThrow().name();
+
+        assertEquals("diggers", this.provider.renameAnyParty(name, "Diggers").join().name());
+        this.provider.disbandAnyParty("diggers").join();
+
+        assertTrue(this.provider.partyOf(ALEX).join().isEmpty());
+        assertThrows(CompletionException.class, () -> this.provider.disbandAnyParty("diggers").join());
+    }
+
+    @Test
     void theAiTransfersForTheLeaderOnly() {
         partyOfSteveAndAlex();
         AgentTool tool = this.provider.agentTools("node").stream()
@@ -265,7 +282,7 @@ class MCPartyProviderTest {
     void worksWithoutInventories() {
         MCPartyProvider alone = provider(Optional.empty());
         alone.createParty(STEVE, "red").join();
-        refused("Parties have no items on this server. That needs MCMultiverse or MCRealm.", alone.openInventory(STEVE, 1));
+        refused("Plugin MCRealm or MCMultiverse isn't installed.", alone.openInventory(STEVE, 1));
         alone.disbandParty(STEVE).join();
         assertEquals(1, this.store.returns(List.of(STEVE)).size(), "another server may have the items");
     }

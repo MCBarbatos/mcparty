@@ -12,6 +12,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -47,6 +48,16 @@ class HelpVisibilityTest {
         when(player.hasPermission("mcbarbatos.mcparty.list")).thenReturn(true);
 
         assertEquals(List.of(), command.onTabComplete(player, mock(Command.class), "mcparty", new String[]{"kick", ""}));
+    }
+
+    @Test
+    void itemsAreNotOfferedAndNamedAsMissingWithoutTheirPlugin() {
+        when(player.hasPermission(anyString())).thenReturn(true);
+
+        assertFalse(command.onTabComplete(player, mock(Command.class), "mcparty", new String[]{""}).contains("inventory"));
+        assertEquals(List.of(), command.onTabComplete(player, mock(Command.class), "mcparty", new String[]{"enderchest", ""}));
+        String answer = answerTo("inventory", "set", "true");
+        assertTrue(answer.endsWith("Plugin MCRealm or MCMultiverse isn't installed."), answer);
     }
 
     private String answerTo(String... args) {

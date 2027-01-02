@@ -12,9 +12,13 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiFunction;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** The AI tools for parties. Each acts as the player who asks, so the rules of the commands hold here too. */
+/**
+ * The AI tools for parties. Each acts as the player who asks, so the rules of the commands hold here too, except the
+ * two of operators.
+ */
 public final class PartyTools {
 
     private static final int MAX_FOUND = 25;
@@ -60,6 +64,13 @@ public final class PartyTools {
                         (player, arguments) -> this.provider.transferLeader(player, name(arguments)).thenApply(PartyText::transferred)),
                 tool("disband", true, "Delete the party. Its leader gets every item of it. Only its leader can.", schema(""),
                         (player, arguments) -> this.provider.disbandParty(player).thenApply(PartyText::disbanded)),
+                operatorTool("admin_rename", "Operators only: give any party another name.",
+                        schema("\"party\",\"name\"", PARTY, text("name", "The new unique name.")),
+                        arguments -> this.provider.renameAnyParty(party(arguments), ToolArguments.text(arguments, "name"))
+                                .thenApply(PartyText::renamedAny)),
+                operatorTool("admin_disband", "Operators only: delete any party. Its leader gets the items.",
+                        schema("\"party\"", PARTY),
+                        arguments -> this.provider.disbandAnyParty(party(arguments)).thenApply(PartyText::disbandedAny)),
                 tool("open_items", false, "Open the inventory or the ender chest of the party for the player who asks.",
                         schema("\"kind\"", "\"kind\":{\"type\":\"string\",\"enum\":[\"inventory\",\"enderchest\"],\"description\":\"Which one.\"}",
                                 "\"page\":{\"type\":\"integer\",\"description\":\"The page, 1 when left out.\"}"), this::open));
@@ -67,6 +78,9 @@ public final class PartyTools {
 
     private CompletableFuture<String> open(UUID player, Map<String, Object> arguments) {
         int page = ToolArguments.integer(arguments, "page", 1, 1, Integer.MAX_VALUE);
+        if (!this.provider.areItemsAvailable()) {
+            return CompletableFuture.completedFuture(MCPartyProvider.ITEMS_PLUGIN_MISSING);
+        }
         return switch (ToolArguments.text(arguments, "kind")) {
             case "inventory" -> this.provider.openInventory(player, page).thenApply(PartyTools::opened);
             case "enderchest" -> this.provider.openEnderChest(player, page).thenApply(PartyTools::opened);
@@ -84,6 +98,14 @@ public final class PartyTools {
         return new FunctionTool(name, description, schema, "party", this.permission + '.' + name, confirmed,
                 (arguments, caller) -> work.apply(caller.playerUuid().orElseThrow(() ->
                         new IllegalArgumentException("Only a player can use a party.")), arguments));
+    }
+
+    /** Acts on any party, also for the console. Its node is for operators, and it always asks first. */
+    private AgentTool operatorTool(String action, String description, String schema,
+                                   Function<Map<String, Object>, CompletableFuture<String>> work) {
+        String name = "mcparty_" + action;
+        return new FunctionTool(name, description, schema, "party", this.permission + '.' + name, true,
+                (arguments, caller) -> work.apply(arguments));
     }
 
     private static String party(Map<String, Object> arguments) {
