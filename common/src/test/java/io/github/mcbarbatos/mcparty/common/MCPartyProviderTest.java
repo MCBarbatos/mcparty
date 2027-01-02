@@ -250,8 +250,11 @@ class MCPartyProviderTest {
         this.deleted = CompletableFuture.failedFuture(new IllegalStateException("in use"));
         this.provider.giveBackItems(List.of(STEVE));
         this.deleted = CompletableFuture.completedFuture(true);
-        this.provider.playerJoined(new PartyMember(STEVE, "Steve2")).join();
-        waitFor(() -> this.store.returns(List.of(STEVE)).isEmpty());
+        // The failed try above may still be ending on its pool, and a party has one try at a time. So join until it worked.
+        waitFor(() -> {
+            this.provider.playerJoined(new PartyMember(STEVE, "Steve2")).join();
+            return this.store.returns(List.of(STEVE)).isEmpty();
+        });
     }
 
     /** The last step of giving back runs on a pool. */
