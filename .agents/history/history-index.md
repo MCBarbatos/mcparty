@@ -10,6 +10,7 @@ updated: 2027-01-02
 
 ## 2027
 
+- 2027-01-02: [[2027-01-02-party-lookup|Player Lookup]]
 - 2027-01-02: [[2027-01-02-party-moderation|Party Moderation]]
 - 2027-01-01: [[2027-01-01-code-defaults|Default Settings in Code]]
 
