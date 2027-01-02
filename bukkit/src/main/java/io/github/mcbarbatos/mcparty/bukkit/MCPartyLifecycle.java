@@ -67,7 +67,8 @@ final class MCPartyLifecycle implements Listener {
         PlatformScheduler scheduler = PlatformSchedulers.create(this.plugin);
         Messages messages = Messages.of(ChatColor.LIGHT_PURPLE, "MCParty");
         this.provider = new MCPartyProvider(this.store, new BukkitPartyServer(this.plugin, scheduler, messages), this::inventories,
-                limits(this.plugin.getConfig()), work -> this.workers.execute(LogContext.keep(work)), this.plugin.getLogger());
+                limits(this.plugin.getConfig()), work -> this.workers.execute(LogContext.keep(work)), this.plugin.getLogger(),
+                PluginLogs.of(this.plugin));
         this.plugin.getServer().getServicesManager()
                 .register(MCPartyProvider.class, this.provider, this.plugin, ServicePriority.Normal);
         bindCommand(new PartyCommand(this.provider, messages));

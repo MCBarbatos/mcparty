@@ -38,6 +38,22 @@ public final class PartyText {
     }
 
     /**
+     * @param party A party that an operator renamed.
+     * @return The answer.
+     */
+    public static String renamedAny(Party party) {
+        return "The party is called " + party.name() + " now.";
+    }
+
+    /**
+     * @param party A party that an operator disbanded.
+     * @return The answer.
+     */
+    public static String disbandedAny(Party party) {
+        return "The party " + party.name() + " is disbanded. Its leader gets the items that were in it.";
+    }
+
+    /**
      * @param player The invited player.
      * @return The answer.
      */

@@ -48,7 +48,8 @@ class PluginDescriptorTest {
                 "tool.mcparty_kick", "tool.mcparty_transfer_leader", "tool.mcparty_disband", "tool.mcparty_open_items")) {
             assertEquals(true, defaultOf(NODE + open), open);
         }
-        for (String operator : Set.of("*", "version", "settings", "files", "inventory.set", "enderchest.set")) {
+        for (String operator : Set.of("*", "version", "settings", "files", "inventory.set", "enderchest.set",
+                "admin.rename", "admin.disband", "tool.mcparty_admin_rename", "tool.mcparty_admin_disband")) {
             assertEquals("op", defaultOf(NODE + operator), operator);
         }
     }

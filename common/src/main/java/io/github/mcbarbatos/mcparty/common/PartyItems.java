@@ -39,6 +39,10 @@ final class PartyItems {
         this.logger = logger;
     }
 
+    boolean available() {
+        return this.inventories.get().isPresent();
+    }
+
     /** Makes the party findable by name for administrators. The parties work without it, so a failure is only logged. */
     void name(UUID party, String name) {
         this.inventories.get().ifPresent(service -> service.setAccountName(account(party), name).whenComplete((done, error) -> {
@@ -49,11 +53,11 @@ final class PartyItems {
     }
 
     CompletableFuture<Boolean> open(UUID viewer, Party party, PartyStorage storage, int page) {
+        AccountInventories service = this.inventories.get().orElseThrow(() ->
+                new PartyException(MCPartyProvider.ITEMS_PLUGIN_MISSING));
         if (!this.server.isStorageEnabled(storage)) {
             throw new PartyException("Parties have no " + storage.key() + " on this server.");
         }
-        AccountInventories service = this.inventories.get().orElseThrow(() ->
-                new PartyException("Parties have no items on this server. That needs MCMultiverse or MCRealm."));
         this.viewers.put(viewer, party.id());
         return storage == PartyStorage.ENDERCHEST ? service.openEnderChest(viewer, account(party.id()), page)
                 : service.openInventory(viewer, account(party.id()), page);

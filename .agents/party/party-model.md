@@ -17,7 +17,7 @@ updated: 2026-12-26
 - A party is keyed by its id. The name is unique, only for finding it, and may change. Never store or look up items by name.
 - Names go through `AccountNames.of("party", text)` when written and `AccountNames.searchable` when searched. Allowed are `a-z`, `0-9` and `-`.
 - A player is in one party at a time. The unique player key of the storage enforces it.
-- Only the leader changes a party, and the lead goes only to a member of the party. The command, the AI tool and other plugins share this check in `PartyService.transfer` and `PartyStore.transfer`.
+- Only the leader changes a party, and the lead goes only to a member of the party. The command, the AI tool and other plugins share this check in `PartyService.transfer` and `PartyStore.transfer`. The one exception is the operator functions `renameAnyParty` and `disbandAnyParty`, behind their own nodes; the leader still gets the items.
 - An invite counts while its inviter still leads that party. Invites live in the memory of one server, see [[known-issues]].
 
 ## Items

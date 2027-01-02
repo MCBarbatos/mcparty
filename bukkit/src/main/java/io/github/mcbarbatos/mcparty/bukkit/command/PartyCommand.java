@@ -20,7 +20,9 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** {@code /mcparty}, also {@code /party}. Every subcommand has its own permission node. */
 public final class PartyCommand implements TabExecutor {
@@ -29,6 +31,9 @@ public final class PartyCommand implements TabExecutor {
     public static final String PERMISSION = "mcbarbatos.mcparty";
     private static final int MAX_LISTED = 50;
     private static final String SET = "set";
+    private static final String ADMIN = "admin";
+    private static final String ADMIN_RENAME = "rename";
+    private static final String ADMIN_DISBAND = "disband";
     private static final List<String> SWITCH = List.of("true", "false");
 
     /**
@@ -109,7 +114,12 @@ public final class PartyCommand implements TabExecutor {
         String name = args.length == 0 ? "help" : args[0].toLowerCase(Locale.ROOT);
         Sub sub = this.subs.stream().filter(known -> known.name().equals(name)).findFirst().orElse(null);
         String text = String.join(" ", Arrays.asList(args).subList(Math.min(1, args.length), args.length)).strip();
-        if (args.length > 1 && args[1].equalsIgnoreCase(SET) && storage(name).isPresent()) {
+        // Asked at each call: MCMultiverse and MCRealm may start after this plugin, or stop.
+        if (storage(name).isPresent() && !this.provider.areItemsAvailable()) {
+            this.messages.error(sender, MCPartyProvider.ITEMS_PLUGIN_MISSING);
+        } else if (name.equals(ADMIN) && adminActions(sender).size() > 0) {
+            admin(sender, label, args);
+        } else if (args.length > 1 && args[1].equalsIgnoreCase(SET) && storage(name).isPresent()) {
             set(sender, label, storage(name).get(), args);
         } else if (sub == null) {
             help(sender, label);
@@ -120,7 +130,7 @@ public final class PartyCommand implements TabExecutor {
         } else if (sub.needsText() && text.isEmpty()) {
             this.messages.error(sender, "Usage: /" + label + " " + sub.name() + " " + sub.arguments());
         } else {
-            run(player, sub, text);
+            answer(player, () -> sub.action().apply(player.getUniqueId(), text));
         }
         return true;
     }
@@ -131,6 +141,37 @@ public final class PartyCommand implements TabExecutor {
 
     private static String setPermission(PartyStorage storage) {
         return PERMISSION + '.' + storage.key() + '.' + SET;
+    }
+
+    private static String adminPermission(String action) {
+        return PERMISSION + '.' + ADMIN + '.' + action;
+    }
+
+    private static List<String> adminActions(CommandSender sender) {
+        return Stream.of(ADMIN_RENAME, ADMIN_DISBAND).filter(action -> sender.hasPermission(adminPermission(action))).toList();
+    }
+
+    /** Renames or deletes any party, which the console may do too. */
+    private void admin(CommandSender sender, String label, String[] args) {
+        String action = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "";
+        if (action.equals(ADMIN_RENAME) && args.length > 3 && sender.hasPermission(adminPermission(action))) {
+            String newName = String.join(" ", Arrays.asList(args).subList(3, args.length));
+            answer(sender, () -> this.provider.renameAnyParty(args[2], newName).thenApply(PartyText::renamedAny));
+        } else if (action.equals(ADMIN_DISBAND) && args.length > 2 && sender.hasPermission(adminPermission(action))) {
+            String party = String.join(" ", Arrays.asList(args).subList(2, args.length));
+            answer(sender, () -> this.provider.disbandAnyParty(party).thenApply(PartyText::disbandedAny));
+        } else {
+            adminHelp(sender, label);
+        }
+    }
+
+    private void adminHelp(CommandSender sender, String label) {
+        if (sender.hasPermission(adminPermission(ADMIN_RENAME))) {
+            this.messages.info(sender, "/" + label + " admin rename <party> <name>: Rename any party");
+        }
+        if (sender.hasPermission(adminPermission(ADMIN_DISBAND))) {
+            this.messages.info(sender, "/" + label + " admin disband <party>: Delete any party; its leader gets the items");
+        }
     }
 
     /** Switches the storage of every party, which the console may do too. */
@@ -153,26 +194,34 @@ public final class PartyCommand implements TabExecutor {
         }
     }
 
-    private void run(Player player, Sub sub, String text) {
+    private void answer(CommandSender sender, Supplier<CompletableFuture<String>> work) {
         CompletableFuture<String> answer;
         try {
-            answer = sub.action().apply(player.getUniqueId(), text);
+            answer = work.get();
         } catch (IllegalArgumentException e) {
             answer = CompletableFuture.failedFuture(e);
         }
         answer.whenComplete((message, error) -> {
             if (error != null) {
-                this.messages.error(player, ErrorText.of(error));
+                this.messages.error(sender, ErrorText.of(error));
             } else if (message != null) {
-                this.messages.success(player, message);
+                this.messages.success(sender, message);
             }
         });
     }
 
+    /** {@return the subcommands of players that the sender may use now} */
+    private Stream<Sub> offered(CommandSender sender) {
+        return this.subs.stream().filter(sub -> sender.hasPermission(sub.permission())
+                && (storage(sub.name()).isEmpty() || this.provider.areItemsAvailable()));
+    }
+
     private void help(CommandSender sender, String label) {
-        this.subs.stream().filter(sub -> sender.hasPermission(sub.permission())).forEach(sub -> this.messages.info(sender,
+        offered(sender).forEach(sub -> this.messages.info(sender,
                 "/" + label + " " + sub.name() + (sub.arguments().isEmpty() ? "" : " " + sub.arguments()) + ": " + sub.about()));
-        Arrays.stream(PartyStorage.values()).filter(storage -> sender.hasPermission(setPermission(storage)))
+        adminHelp(sender, label);
+        Arrays.stream(PartyStorage.values())
+                .filter(storage -> this.provider.areItemsAvailable() && sender.hasPermission(setPermission(storage)))
                 .forEach(storage -> this.messages.info(sender, "/" + label + " " + storage.key()
                         + " set <true|false>: Decide whether parties have one"));
         if (sender.hasPermission(PERMISSION + ".version")) {
@@ -184,11 +233,17 @@ public final class PartyCommand implements TabExecutor {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         String typed = args[args.length - 1].toLowerCase(Locale.ROOT);
         if (args.length == 1) {
-            return this.subs.stream().filter(sub -> sender.hasPermission(sub.permission())).map(Sub::name)
-                    .filter(name -> name.startsWith(typed)).toList();
+            Stream<String> admin = adminActions(sender).isEmpty() ? Stream.empty() : Stream.of(ADMIN);
+            return Stream.concat(offered(sender).map(Sub::name), admin).filter(name -> name.startsWith(typed)).toList();
+        }
+        if (args[0].equalsIgnoreCase(ADMIN)) {
+            return args.length == 2 ? adminActions(sender).stream().filter(action -> action.startsWith(typed)).toList() : List.of();
         }
         Optional<PartyStorage> storage = storage(args[0].toLowerCase(Locale.ROOT));
         if (storage.isPresent()) {
+            if (!this.provider.areItemsAvailable()) {
+                return List.of();
+            }
             List<String> words = args.length == 2 ? List.of(SET)
                     : args.length == 3 && args[1].equalsIgnoreCase(SET) ? SWITCH : List.of();
             return sender.hasPermission(setPermission(storage.get()))
