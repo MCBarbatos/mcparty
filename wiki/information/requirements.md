@@ -4,7 +4,7 @@
 
 - **Java 25** or newer.
 - A **SpigotMC**, **PaperMC** or **Folia** server for Minecraft 26.3 or 26.4.
-- [**MCLibs**](https://github.com/MCEngine/mclibs) 0.15.0 or newer. MCParty does not load without it. It also brings the database drivers.
+- [**MCLibs**](https://github.com/MCEngine/mclibs) 0.20.0 or newer. MCParty does not load without it. It also brings the database drivers.
 
 Optional:
 

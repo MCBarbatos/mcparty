@@ -4,9 +4,11 @@ import io.github.mcbarbatos.mcparty.api.PartyStore;
 import io.github.mcbarbatos.mcparty.bukkit.command.PartyCommand;
 import io.github.mcbarbatos.mcparty.common.MCPartyProvider;
 import io.github.mcbarbatos.mcparty.common.PartyLogEntries;
+import io.github.mcbarbatos.mcparty.common.PartyText;
 import io.github.mcengine.mclibs.api.account.AccountInventories;
 import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
+import io.github.mcengine.mclibs.bukkit.agent.PlayerLookupTool;
 import io.github.mcengine.mclibs.bukkit.log.PluginLogs;
 import io.github.mcengine.mclibs.bukkit.message.Messages;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
@@ -27,6 +29,7 @@ import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -73,6 +76,10 @@ final class MCPartyLifecycle implements Listener {
                 .register(MCPartyProvider.class, this.provider, this.plugin, ServicePriority.Normal);
         bindCommand(new PartyCommand(this.provider, messages));
         AgentServices.register(this.plugin, this.provider.agentTools(PartyCommand.PERMISSION + ".tool"));
+        AgentServices.register(this.plugin, List.of(PlayerLookupTool.of(this.plugin.getServer(), "mcparty_get_player_party",
+                "Read the party one player is in: its name, its leader and its members.", "party",
+                PartyCommand.PERMISSION + ".tool.mcparty_get_player_party", player -> this.provider.partyOf(player)
+                        .thenApply(party -> party.map(PartyText::describe).orElse("In no party.")))));
         this.plugin.getServer().getPluginManager().registerEvents(this, this.plugin);
         this.check = scheduler.runAsyncTimer(this::check, CHECK_MILLIS, CHECK_MILLIS);
     }
