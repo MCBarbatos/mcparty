@@ -19,6 +19,7 @@ The AI does only what the asking player may do. Every tool has the node `mcbarba
 | `mcparty_kick` | everyone | Remove a member. |
 | `mcparty_transfer_leader` | everyone | Make a member the leader. |
 | `mcparty_disband` | everyone | Delete your party. |
+| `mcparty_get_player_party` | operators | Read the party of any player, by name or UUID, also offline. |
 | `mcparty_admin_rename` | operators | Rename any party. |
 | `mcparty_admin_disband` | operators | Delete any party. |
 | `mcparty_open_items` | everyone | Open the inventory or the ender chest of your party, when the server switched it on. |

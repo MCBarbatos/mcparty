@@ -40,6 +40,7 @@ permissions:
       mcbarbatos.mcparty.enderchest.set: true
       mcbarbatos.mcparty.admin.rename: true
       mcbarbatos.mcparty.admin.disband: true
+      mcbarbatos.mcparty.tool.mcparty_get_player_party: true
       mcbarbatos.mcparty.tool.mcparty_admin_rename: true
       mcbarbatos.mcparty.tool.mcparty_admin_disband: true
       mcbarbatos.mcparty.ask: true
@@ -129,6 +130,9 @@ permissions:
     default: op
   mcbarbatos.mcparty.files:
     description: Let the AI read and change text files in the folder of MCParty for you.
+    default: op
+  mcbarbatos.mcparty.tool.mcparty_get_player_party:
+    description: "AI tool: Read the party of any player."
     default: op
   mcbarbatos.mcparty.tool.mcparty_admin_rename:
     description: "AI tool: Rename any party."

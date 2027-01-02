@@ -2,8 +2,8 @@
 dependencies {
     api project(':api')
     // The MCLibs plugin provides these at runtime.
-    compileOnly 'io.github.mcengine:mclibs-api:0.15.0'
-    compileOnly 'io.github.mcengine:mclibs-common:0.15.0'
+    compileOnly 'io.github.mcengine:mclibs-api:0.20.0'
+    compileOnly 'io.github.mcengine:mclibs-common:0.20.0'
     compileOnly 'com.zaxxer:HikariCP:7.1.0'
     compileOnly 'org.mongodb:mongodb-driver-sync:5.17.0'
     // Every server ships Gson.

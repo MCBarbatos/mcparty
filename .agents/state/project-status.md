@@ -31,7 +31,7 @@ updated: 2027-01-02
 ## Versions and Environment
 
 - `project-version=0.5.0` in `gradle.properties`.
-- MCLibs `0.15.0`, server API `26.4-R0.1-SNAPSHOT`, Java 25.
+- MCLibs `0.20.0`, server API `26.4-R0.1-SNAPSHOT`, Java 25.
 
 ## Last Change
 
